@@ -1,0 +1,12 @@
+using System.Reflection;
+
+namespace [[ name ]].Tests;
+
+public sealed class LibraryTests
+{
+    [Test]
+    public void The_library_loads()
+    {
+        Assert.That(Assembly.Load("ABox.[[ name ]]").GetName().Name, Is.EqualTo("ABox.[[ name ]]"));
+    }
+}

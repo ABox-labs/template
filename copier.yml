@@ -1,0 +1,52 @@
+_subdirectory: template
+_min_copier_version: "9.4.0"
+# GitHub Actions uses {{ }}, so the template uses [[ ]].
+_envops:
+  variable_start_string: "[["
+  variable_end_string: "]]"
+  block_start_string: "[%"
+  block_end_string: "%]"
+  comment_start_string: "[#"
+  comment_end_string: "#]"
+  keep_trailing_newline: true
+
+name:
+  type: str
+  help: The name after "ABox.", for example Core. The solution is ABox.<name>.slnx.
+  validator: "[% if not (name | regex_search('^[A-Z][A-Za-z0-9]*$')) %]Use letters and digits, and start with a capital letter.[% endif %]"
+
+windows_tests:
+  type: bool
+  default: false
+  help: Run the tests on Windows also?
+
+new_repo:
+  type: bool
+  default: true
+  help: Is this a new repository? A new one also gets the starter files.
+
+# Each repository owns its starter files: copier writes them one time, and an update does not change them.
+_skip_if_exists:
+  - /AGENTS.md
+  - /README.md
+  - /Directory.Build.props
+  - /ABox.*.slnx
+  - /docs/architecture.md
+  - /docs/root.md
+  - /docs/testing.md
+  - /docs/vocabulary.md
+  - /src
+  - /tests
+
+_exclude:
+  - .git
+  - "[% if not new_repo %]/AGENTS.md[% endif %]"
+  - "[% if not new_repo %]/README.md[% endif %]"
+  - "[% if not new_repo %]/Directory.Build.props[% endif %]"
+  - "[% if not new_repo %]/ABox.*.slnx[% endif %]"
+  - "[% if not new_repo %]/docs/architecture.md[% endif %]"
+  - "[% if not new_repo %]/docs/root.md[% endif %]"
+  - "[% if not new_repo %]/docs/testing.md[% endif %]"
+  - "[% if not new_repo %]/docs/vocabulary.md[% endif %]"
+  - "[% if not new_repo %]/src[% endif %]"
+  - "[% if not new_repo %]/tests[% endif %]"

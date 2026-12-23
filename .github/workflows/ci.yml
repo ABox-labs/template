@@ -1,0 +1,31 @@
+# Makes a new repository from the template, then runs its tests and its package check.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx copier copy --defaults --vcs-ref=HEAD -d name=Demo . "$RUNNER_TEMP/demo"
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: template/global.json
+      - run: dotnet test --solution ABox.Demo.slnx
+        working-directory: ${{ runner.temp }}/demo
+      - name: Pack and check the packages
+        run: |
+          git init --quiet && git add --all
+          git -c user.name=ci -c user.email=ci@localhost commit --quiet --message "First commit"
+          version=$(scripts/version.sh preview)
+          tests/Packages/check.sh "$version"
+          scripts/compatibility.sh artifacts/feed "$version"
+        working-directory: ${{ runner.temp }}/demo
